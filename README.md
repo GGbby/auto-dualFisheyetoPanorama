@@ -1,77 +1,166 @@
-# dual-fisheye-calibrator
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-en-dark.png">
+    <img src="docs/images/cover-en-light.png" width="100%" alt="Dual Fisheye. Turn any dual-fisheye camera into 360 photos.">
+  </picture>
+</p>
 
-[English](README_en.md) | 中文
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776ab?logo=python&amp;logoColor=white" alt="Python 3.11 or later">
+  <a href="https://opencv.org"><img src="https://img.shields.io/badge/OpenCV-5c3ee8?logo=opencv&amp;logoColor=white" alt="OpenCV"></a>
+  <a href="https://www.gradio.app"><img src="https://img.shields.io/badge/Gradio-web%20UI-f97316?logo=gradio&amp;logoColor=white" alt="Web interface with Gradio"></a>
+  <a href="https://pannellum.org"><img src="https://img.shields.io/badge/Pannellum-360%20viewer-0a7ea4" alt="360 viewer with Pannellum"></a>
+  <br>
+  <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/Claude-builds-d97757?logo=claude&amp;logoColor=white" alt="Claude builds"></a>
+  <a href="https://antigravity.google/docs/cli"><img src="https://img.shields.io/badge/Gemini-checks-4285f4?logo=googlegemini&amp;logoColor=white" alt="Gemini checks"></a>
+</p>
 
-以校正為核心的雙魚眼 → 360 全景工具,給已停產、沒有官方支援或自製的雙鏡頭設備用。
-每台設備校正一次得到 `profile.json`,之後用它轉換照片。不需要安裝 Hugin 或 ExifTool。
+<p align="center">
+  <a href="README.zh-TW.md" title="切換到繁體中文">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/language-en-dark.svg">
+      <img src="docs/images/language-en-light.svg" width="220" height="40" alt="English. Switch to 繁體中文">
+    </picture>
+  </a>
+</p>
 
-這是舊版(Hugin 固定範本 + 資料夾監控)的改寫版;舊版仍在 git 歷史裡(commit `235e74e`)。
+Turn photos from a dual-fisheye camera into 360 panoramas, including discontinued, unsupported or home-made devices. Calibrate each camera once, then reuse its profile. No Hugin or ExifTool needed.
 
-## 安裝
+| From the camera | Panorama |
+|:---:|:---:|
+| ![Two fisheye circles side by side](docs/images/before.jpg) | ![The same scene as an equirectangular panorama](docs/images/after.jpg) |
 
-需要 Python 3.11 以上。
+## Contents
 
-    python3 -m venv .venv
-    .venv/bin/pip install -r requirements.txt
+<table>
+  <tr>
+    <td width="300" valign="top">
+      <img src="docs/icons/package-open.svg" width="26" height="26" alt=""><br>
+      <a href="#install"><b>Install</b></a><br>
+      <sub>Python and one command</sub>
+    </td>
+    <td width="300" valign="top">
+      <img src="docs/icons/play.svg" width="26" height="26" alt=""><br>
+      <a href="#web-interface"><b>Web interface</b></a><br>
+      <sub>Calibrate, preview and tune in the browser</sub>
+    </td>
+    <td width="300" valign="top">
+      <img src="docs/icons/terminal.svg" width="26" height="26" alt=""><br>
+      <a href="#command-line"><b>Command line</b></a><br>
+      <sub>Calibrate and convert from a terminal</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="300" valign="top">
+      <img src="docs/icons/route.svg" width="26" height="26" alt=""><br>
+      <a href="#how-it-works"><b>How it works</b></a><br>
+      <sub>Four steps from circles to panorama</sub>
+    </td>
+    <td width="300" valign="top">
+      <img src="docs/icons/chart-column.svg" width="26" height="26" alt=""><br>
+      <a href="#accuracy"><b>Accuracy</b></a><br>
+      <sub>Scores on six simulated cameras</sub>
+    </td>
+    <td width="300" valign="top">
+      <img src="docs/icons/scissors.svg" width="26" height="26" alt=""><br>
+      <a href="#limits"><b>Limits</b></a><br>
+      <sub>What it cannot do yet</sub>
+    </td>
+  </tr>
+</table>
 
-Windows:把下面指令裡的 `.venv/bin/python` 換成 `.venv\Scripts\python`(`pip` 同理)。
+<a id="install"></a>
 
-## 網頁介面
+## <img src="docs/icons/package-open.svg" width="24" height="24" align="absmiddle" alt=""> Install
 
-    .venv/bin/python -m web          # 開 http://127.0.0.1:7860
+You need Python 3.11 or later and Git.
 
-- **照片**:上傳左右併排的雙魚眼照片 → 自動校正 → 在 360 檢視器裡拖曳預覽;
-  用滑桿調視角和鏡頭參數,最後下載全景圖(含 360 metadata)和 profile。`samples/` 裡有範例照片。
-- **模擬**:沒有設備也能試。拉滑桿設定鏡頭參數,程式產生雙魚眼圖並盲校正,列出和真值的誤差。
+```bash
+git clone --depth=20 https://github.com/GGbby/auto-dualFisheyetoPanorama.git
+cd auto-dualFisheyetoPanorama
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
 
-手機要連進來:`--host 0.0.0.0`,再用電腦的區網 IP 開。這樣同網路的人都能開,沒有密碼。
+On Windows use `.venv\Scripts\python` and `.venv\Scripts\pip`. So far it has only been tested on Linux.
 
-## 模擬器
+<a id="web-interface"></a>
 
-    .venv/bin/python -m sim --all-cases                          # 6 個案例輸出到 cases/out/
-    .venv/bin/python -m sim --params cases/case1_ideal.json --out /tmp/demo --scene checker
-    .venv/bin/python -m sim --params cases/case1_ideal.json --out /tmp/demo --pano my_pano.jpg
+## <img src="docs/icons/play.svg" width="24" height="24" align="absmiddle" alt=""> Web interface
 
-每個案例輸出 `left.png`、`right.png`、`panorama.png`(正確答案)、`truth.json`。
-座標與模型見 [docs/conventions.md](docs/conventions.md)。
+```bash
+.venv/bin/python -m web
+```
 
-## 校正
+Open <http://127.0.0.1:7860>. The page is in Chinese.
 
-    .venv/bin/python -m calib --pair cases/out/case1_ideal/left.png cases/out/case1_ideal/right.png --out profile.json
-    .venv/bin/python -m calib --side-by-side dual.jpg --out profile.json   # 左右併排的單張圖
+![The web page: calibration results above a draggable 360 preview](docs/images/web.jpg)
 
-影像圓會自動偵測:圓外是純黑時用精確的輪廓法;有暗灰鏡筒反光時改找亮度落差(較不準)。
-偵測不對時可手動指定:`--circle-left CX CY R --circle-right CX CY R`(左右各自影像的像素座標)。
+| Tab | What you can do |
+|---|---|
+| **Photos (照片)** | Upload side-by-side dual-fisheye photos, calibrate, drag the 360 preview, fine-tune with sliders, download the panorama (with 360 metadata) and the profile. Sample photos are in `samples/` |
+| **Simulation (模擬)** | No camera needed: set up a virtual one, calibrate it blind and compare with the true values |
 
-同一台設備可重複給多組 `--pair` 或 `--side-by-side`。格式見 [docs/profile-format.md](docs/profile-format.md)。
+To open it from your phone, add `--host 0.0.0.0` and visit the computer's LAN address. There is no password, so anyone on the same network can open it too.
 
-已知限制:
+<a id="command-line"></a>
 
-- 兩鏡頭都要大於 180°,重疊區要有不重複的紋理;內建的 `checker` 棋盤格場景無法用來校正。
-- 不估計鏡頭間距。有視差時,FOV 會偏向「讓校正場景距離的物體接得上」的值。
+## <img src="docs/icons/terminal.svg" width="24" height="24" align="absmiddle" alt=""> Command line
 
-## 轉換
+```bash
+.venv/bin/python -m calib --side-by-side photo.jpg --out profile.json
+.venv/bin/python -m convert --profile profile.json --side-by-side photo.jpg --out pano.jpg
+```
 
-    .venv/bin/python -m convert --profile profile.json --pair left.png right.png --out pano.jpg
-    .venv/bin/python -m convert --profile profile.json --side-by-side dual.jpg --out pano.jpg
+Several photos from the same camera make calibration steadier: repeat `--side-by-side`. Use `--pair LEFT RIGHT` for two separate files. If the image circles are not detected, give them with `--circle-left CX CY R --circle-right CX CY R`.
 
-`.jpg` 會帶 360 metadata(XMP GPano),`.png` 不帶。`--width` 指定寬度,
-`--yaw/--pitch/--roll` 調整左鏡頭在全景中的朝向(預設在正中央)。
-兩邊曝光差會自動以左鏡頭為準補正;暈影不補正。
+<a id="how-it-works"></a>
 
-## 驗證迴圈
+## <img src="docs/icons/route.svg" width="24" height="24" align="absmiddle" alt=""> How it works
 
-    .venv/bin/python -m verify              # 6 個案例,分數表輸出到 cases/out/scores.md
-    .venv/bin/python -m verify --seed 21    # 換一組合成場景
+| Step | What happens |
+|---|---|
+| 1. Find the circles | Locates both image circles, even with a dim reflection around the lens |
+| 2. Match the overlap | Matches features where the two lenses see the same thing |
+| 3. Solve | Finds each lens's field of view and centre, and the rotation between them; saved as `profile.json` |
+| 4. Stitch | Maps both images onto one panorama, evens out exposure and blends the seam |
 
-任何一項不及格時結束碼為 1。這些分數只代表合成資料。
-真實照片只用少數公開樣本和 `samples/` 目測過,沒有正確答案可比對;鏡頭模型固定為等距投影,近物有視差殘影。
+Details: [coordinates and lens model](docs/conventions.md), [profile format](docs/profile-format.md) (both in Chinese).
 
-## 測試
+<a id="accuracy"></a>
 
-    python3 -m unittest
+## <img src="docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt=""> Accuracy
 
-## 使用的開源專案
+Measured on simulated cameras, where the true values are known.
 
-OpenCV、NumPy、SciPy、scikit-image、Pillow、[Gradio](https://github.com/gradio-app/gradio)、
-[Pannellum](https://github.com/mpetroff/pannellum)(MIT,已附在 `web/vendor/pannellum/`)。
+| Case | FOV error | Centre error | Rotation error | PSNR | SSIM |
+|---|---|---|---|---|---|
+| Ideal | 0.10° | 0.04 px | 0.01° | 38.1 dB | 0.990 |
+| Off-centre circles | 0.10° | 0.04 px | 0.01° | 38.1 dB | 0.990 |
+| Different FOVs | 0.05° | 0.01 px | 0.00° | 39.2 dB | 0.991 |
+| Rolled lens | 0.05° | 0.01 px | 0.00° | 39.2 dB | 0.992 |
+| Noise and exposure | 0.05° | 0.08 px | 0.02° | 36.2 dB | 0.922 |
+| Parallax | 0.69° | 0.03 px | 0.01° | 35.7 dB | 0.985 |
+
+Reproduce with `.venv/bin/python -m verify`. Run the tests with `.venv/bin/python -m unittest`.
+
+<a id="limits"></a>
+
+## <img src="docs/icons/scissors.svg" width="24" height="24" align="absmiddle" alt=""> Limits
+
+- The scores above are synthetic. Real photos have only been judged by eye.
+- Equidistant fisheye lens model only.
+- Both lenses must cover more than 180°, and the overlap needs non-repeating texture.
+- Nearby objects ghost at the seam because the lenses sit apart (parallax).
+- Photos only; no video yet.
+- No license chosen yet. Until then, no permission to reuse this code is given.
+
+<a id="earlier-version"></a>
+
+## <img src="docs/icons/info.svg" width="24" height="24" align="absmiddle" alt=""> Earlier version
+
+This replaces a script built on a fixed Hugin template and folder watching. It is still in the git history at commit `235e74e`.
+
+---
+
+Built with [OpenCV](https://opencv.org), [NumPy](https://numpy.org), [SciPy](https://scipy.org), [scikit-image](https://scikit-image.org), [Pillow](https://python-pillow.org), [Gradio](https://github.com/gradio-app/gradio) and [Pannellum](https://github.com/mpetroff/pannellum) (MIT, [bundled](web/vendor/pannellum/COPYING)). Icons by [Lucide](https://lucide.dev) ([license](docs/icons/LICENSE)).

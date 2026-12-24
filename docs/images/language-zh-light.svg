@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="40" viewBox="0 0 220 40" role="img" aria-label="繁體中文，切換到 English">
+<rect x=".75" y=".75" width="218.5" height="38.5" rx="3" fill="none" stroke="#a7b4b9" stroke-width="1.5"/>
+<g fill="none" stroke="#59636e" stroke-width="1.5"><circle cx="21" cy="20" r="8.500"/><ellipse cx="21" cy="20" rx="3.700" ry="8.500"/><path d="M12.500 20h17"/></g>
+<rect x="120" y="4" width="95" height="32" rx="2" fill="#00566b"/>
+<text x="78" y="25" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',-apple-system,'Segoe UI',sans-serif" font-size="15" text-anchor="middle" font-weight="400" fill="#1f2328">English</text>
+<text x="167" y="25" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',-apple-system,'Segoe UI',sans-serif" font-size="15" text-anchor="middle" font-weight="700" fill="#ffffff">繁體中文</text>
+</svg>
