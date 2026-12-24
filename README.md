@@ -1,63 +1,77 @@
-### Language：
-- [English Version](README_en.md)
-- [中文版](README.md)
+# dual-fisheye-calibrator
 
-# Panorama Image Processing Project
+[English](README_en.md) | 中文
 
-本專案用於自動處理雙魚眼圖像並生成全景拼接圖。當有新圖像加入監控資料夾時，程式會自動分割雙魚眼圖像並拼接成全景圖，最後輸出至指定的資料夾。
+以校正為核心的雙魚眼 → 360 全景工具,給已停產、沒有官方支援或自製的雙鏡頭設備用。
+每台設備校正一次得到 `profile.json`,之後用它轉換照片。不需要安裝 Hugin 或 ExifTool。
 
-## 主要功能
-- **雙魚眼圖像分割**：自動將雙魚眼圖像分為左右兩部分。
-- **圖像拼接**：使用 Hugin 工具生成全景圖。
-- **資料夾監控**：持續監控 `fishcam_input/` 資料夾，並自動處理新加入的圖像。
+這是舊版(Hugin 固定範本 + 資料夾監控)的改寫版;舊版仍在 git 歷史裡(commit `235e74e`)。
 
-## 專案結構
-```
-│  .gitattributes 
-│  main.py
-│  README.md
-│  requirements.txt
-│  leftright_split.py // 一個讓你將左右在同一個影像拆成兩個的工具
-│
-├─cache_LR
-├─fishcam_input
-│       // dual fisheye image
-│
-├─hugin_ptofile
-│      left_fisheye - right_fisheye.pto  //demo內容
-│
-└─output_panorama
-        // 360 panorama image
-```
-        
-- **`main.py`**：主程式，負責監控資料夾中的圖像，分割雙魚眼圖像並生成全景圖。
-- **`cache_LR/`**：暫存分割的左右圖像。
-- **`fishcam_input/`**：存放待處理的雙魚眼圖像。
-- **`hugin_ptofile/`**：存放 Hugin 拼接模板文件（.pto）。
-- **`output_panorama/`**：輸出生成的全景圖。
+## 安裝
 
-## 依賴需求
+需要 Python 3.11 以上。
 
-本專案依賴以下 Python 套件及外部工具：
+    python3 -m venv .venv
+    .venv/bin/pip install -r requirements.txt
 
-### Python 套件
-請先安裝 Python 套件。可以使用以下指令安裝 `requirements.txt` 中的依賴：
-```bash
-pip install -r requirements.txt
-```
+Windows:把下面指令裡的 `.venv/bin/python` 換成 `.venv\Scripts\python`(`pip` 同理)。
 
-### 外部工具
-以下內容是在製作時使用的工具，不確定若只是運行的話是否需要，Hugin應該需要，用於圖像拼接及元數據處理：
+## 網頁介面
 
-- Hugin 工具套件(Hugin官網下載)：包括 autooptimiser、nona、enblend 等指令。我個人在開發時是在windows使用Hugin GUI的完整內容在製作的。
-- ExifTool：用於更新輸出圖像的元數據。
+    .venv/bin/python -m web          # 開 http://127.0.0.1:7860
 
-### 使用方法
-- ```pip install -r requirements.txt```
-- 安裝hugin後將hugin加進系統的環境變數中，若是預設的話應該是```C:\Program Files\Hugin\bin\```
-- 使用環境：
-  - python 3.11.7 (in conda //不影響)
-  - no other else
-- 確認你的```.pto```檔以及**fisheye_image**存在且路徑正確
-- 單純運行```main.py```
-- 有需要注意main.py的開頭的文件位置，有用備註標示每個辨識分別是什麼，請注意directory的位置以及.pto的位置宣告是否正確
+- **照片**:上傳左右併排的雙魚眼照片 → 自動校正 → 在 360 檢視器裡拖曳預覽;
+  用滑桿調視角和鏡頭參數,最後下載全景圖(含 360 metadata)和 profile。`samples/` 裡有範例照片。
+- **模擬**:沒有設備也能試。拉滑桿設定鏡頭參數,程式產生雙魚眼圖並盲校正,列出和真值的誤差。
+
+手機要連進來:`--host 0.0.0.0`,再用電腦的區網 IP 開。這樣同網路的人都能開,沒有密碼。
+
+## 模擬器
+
+    .venv/bin/python -m sim --all-cases                          # 6 個案例輸出到 cases/out/
+    .venv/bin/python -m sim --params cases/case1_ideal.json --out /tmp/demo --scene checker
+    .venv/bin/python -m sim --params cases/case1_ideal.json --out /tmp/demo --pano my_pano.jpg
+
+每個案例輸出 `left.png`、`right.png`、`panorama.png`(正確答案)、`truth.json`。
+座標與模型見 [docs/conventions.md](docs/conventions.md)。
+
+## 校正
+
+    .venv/bin/python -m calib --pair cases/out/case1_ideal/left.png cases/out/case1_ideal/right.png --out profile.json
+    .venv/bin/python -m calib --side-by-side dual.jpg --out profile.json   # 左右併排的單張圖
+
+影像圓會自動偵測:圓外是純黑時用精確的輪廓法;有暗灰鏡筒反光時改找亮度落差(較不準)。
+偵測不對時可手動指定:`--circle-left CX CY R --circle-right CX CY R`(左右各自影像的像素座標)。
+
+同一台設備可重複給多組 `--pair` 或 `--side-by-side`。格式見 [docs/profile-format.md](docs/profile-format.md)。
+
+已知限制:
+
+- 兩鏡頭都要大於 180°,重疊區要有不重複的紋理;內建的 `checker` 棋盤格場景無法用來校正。
+- 不估計鏡頭間距。有視差時,FOV 會偏向「讓校正場景距離的物體接得上」的值。
+
+## 轉換
+
+    .venv/bin/python -m convert --profile profile.json --pair left.png right.png --out pano.jpg
+    .venv/bin/python -m convert --profile profile.json --side-by-side dual.jpg --out pano.jpg
+
+`.jpg` 會帶 360 metadata(XMP GPano),`.png` 不帶。`--width` 指定寬度,
+`--yaw/--pitch/--roll` 調整左鏡頭在全景中的朝向(預設在正中央)。
+兩邊曝光差會自動以左鏡頭為準補正;暈影不補正。
+
+## 驗證迴圈
+
+    .venv/bin/python -m verify              # 6 個案例,分數表輸出到 cases/out/scores.md
+    .venv/bin/python -m verify --seed 21    # 換一組合成場景
+
+任何一項不及格時結束碼為 1。這些分數只代表合成資料。
+真實照片只用少數公開樣本和 `samples/` 目測過,沒有正確答案可比對;鏡頭模型固定為等距投影,近物有視差殘影。
+
+## 測試
+
+    python3 -m unittest
+
+## 使用的開源專案
+
+OpenCV、NumPy、SciPy、scikit-image、Pillow、[Gradio](https://github.com/gradio-app/gradio)、
+[Pannellum](https://github.com/mpetroff/pannellum)(MIT,已附在 `web/vendor/pannellum/`)。

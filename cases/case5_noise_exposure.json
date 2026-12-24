@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "image_size": 1440,
+  "lenses": {
+    "left": {
+      "fov_deg": 190,
+      "center_offset_px": [
+        0,
+        0
+      ],
+      "radius_px": 680,
+      "yaw_deg": 0,
+      "pitch_deg": 0,
+      "roll_deg": 0,
+      "exposure_gain": 1.0,
+      "vignetting": 0.0
+    },
+    "right": {
+      "fov_deg": 190,
+      "center_offset_px": [
+        0,
+        0
+      ],
+      "radius_px": 680,
+      "yaw_deg": 0,
+      "pitch_deg": 0,
+      "roll_deg": 0,
+      "exposure_gain": 0.85,
+      "vignetting": 0.0
+    }
+  },
+  "baseline_m": 0.0,
+  "scene_distance_m": 3.0,
+  "noise_sigma": 3.0,
+  "seed": 1
+}

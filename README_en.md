@@ -1,63 +1,33 @@
-### Language:
-- [English Version](README_en.md)
-- [中文版](README.md)
+English | [中文](README.md)
 
-# Panorama Image Processing Project
+# Dual-fisheye calibrator
 
-This project is designed to automatically process dual-fisheye images and generate stitched panoramic images. When new images are added to the monitored folder, the program will automatically split the dual-fisheye images and stitch them into panoramic images, saving the output to a designated folder.
+Calibrate a dual-fisheye camera once, then turn its photos into 360 equirectangular panoramas.
+Meant for discontinued, unsupported or home-made devices. No Hugin or ExifTool needed.
 
-## Key Features
-- **Dual-Fisheye Image Splitting**: Automatically splits dual-fisheye images into left and right parts.
-- **Image Stitching**: Utilizes Hugin tools to generate panoramic images.
-- **Folder Monitoring**: Continuously monitors the `fishcam_input/` folder and processes newly added images.
+This replaces the earlier Hugin-template version, which is still in the git history (commit `235e74e`).
 
-## Project Structure
-```
-│  .gitattributes 
-│  main.py
-│  README.md
-│  requirements.txt
-│  leftright_split.py // a tool to split a leftright image in one image
-│
-├─cache_LR
-├─fishcam_input
-│       // dual fisheye image
-│
-├─hugin_ptofile
-│      left_fisheye - right_fisheye.pto  //demo內容
-│
-└─output_panorama
-        // 360 panorama image
-```
+## Install (Python 3.11+)
 
-- **`main.py`**: Main script that monitors the folder for images, splits dual-fisheye images, and generates panoramic images.
-- **`cache_LR/`**: Temporarily stores the split left and right images.
-- **`fishcam_input/`**: Stores dual-fisheye images to be processed.
-- **`hugin_ptofile/`**: Stores the Hugin stitching template file (.pto).
-- **`output_panorama/`**: Stores the generated panoramic images.
+    python3 -m venv .venv
+    .venv/bin/pip install -r requirements.txt
 
-## Requirements
+On Windows use `.venv\\Scripts\\python` instead of `.venv/bin/python`.
 
-This project depends on the following Python packages and external tools:
+## Web interface
 
-### Python Packages
-Install the required Python packages by running:
-```bash
-pip install -r requirements.txt
-```
+    .venv/bin/python -m web          # open http://127.0.0.1:7860
 
-### External Tools
-The following tools were used during development. For simply running the program, only Hugin may be required, depending on your environment:
+The page is in Chinese. The first tab calibrates side-by-side dual-fisheye photos, shows a 360 preview
+with manual sliders and exports the result (sample photos in `samples/`). The second tab simulates a
+camera, calibrates it blind and compares the result with the true values.
 
-- Hugin Tool Suite: Includes commands like autooptimiser, nona, and enblend. Hugin is the primary tool for stitching, and it's recommended to install the complete GUI version to ensure all commands are available.
-- ExifTool: Used to update metadata of the output images.
-### Usage introduction
-- ```pip install -r requirements.txt```
-- After installing Hugin, set it into the environment variables. If it goes with default, it should be ```C:\Program Files\Hugin\bin\```
-- Environment:
-  - Python 3.11.7 (using conda is optional and doesn't affect functionality)
-  - No other requirements
-- make sure your```.pto```and the fisheye images' location information is correct
-- Run main.py
+## Command line
 
-> *** Note: At the beginning of main.py, there are variables to specify directory paths and the location of the .pto file. Please verify that the directory paths and the .pto template file are correctly specified.***
+    .venv/bin/python -m calib --side-by-side photo.jpg --out profile.json
+    .venv/bin/python -m convert --profile profile.json --side-by-side photo.jpg --out pano.jpg
+
+## Limits
+
+Equidistant lens model only; both lenses must cover more than 180 degrees; nearby objects ghost
+because of parallax. Accuracy figures come from synthetic data.
