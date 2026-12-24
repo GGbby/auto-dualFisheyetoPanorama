@@ -28,7 +28,10 @@ Turn photos from a dual-fisheye camera into 360 panoramas, including discontinue
 
 | From the camera | Panorama |
 |:---:|:---:|
-| ![Two fisheye circles side by side](docs/images/before.jpg) | ![The same scene as an equirectangular panorama](docs/images/after.jpg) |
+| ![Two fisheye circles side by side](docs/images/parking-before.jpg) | ![The same scene as an equirectangular panorama](docs/images/parking-after.jpg) |
+| ![Dual-fisheye frame of a restaurant](docs/images/restaurant-before.jpg) | ![360 panorama of the restaurant](docs/images/restaurant-after.jpg) |
+
+<sub>Public Samsung Gear 360 samples (MIT license), calibrated and stitched by this tool, faces blurred: parking lot from [drNoob13/fisheyeStitcher](https://github.com/drNoob13/fisheyeStitcher) (© 2018-2020 Tuan Phan Minh Ho), restaurant from [cynricfu/dual-fisheye-video-stitching](https://github.com/cynricfu/dual-fisheye-video-stitching) (© 2018 Cynric Fu). [License texts](docs/images/LICENSES.md).</sub>
 
 ## Contents
 

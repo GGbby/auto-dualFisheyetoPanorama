@@ -28,7 +28,10 @@
 
 | 相機拍出來的 | 全景圖 |
 |:---:|:---:|
-| ![左右併排的兩個魚眼圓形影像](docs/images/before.jpg) | ![同一場景的 360 全景圖](docs/images/after.jpg) |
+| ![左右併排的兩個魚眼圓形影像](docs/images/parking-before.jpg) | ![同一場景的 360 全景圖](docs/images/parking-after.jpg) |
+| ![餐廳的雙魚眼影像](docs/images/restaurant-before.jpg) | ![餐廳的 360 全景圖](docs/images/restaurant-after.jpg) |
+
+<sub>範例影像來自 Samsung Gear 360 的公開樣本(MIT 授權),由本工具自動校正和拼接,人臉已模糊:停車場取自 [drNoob13/fisheyeStitcher](https://github.com/drNoob13/fisheyeStitcher)(© 2018-2020 Tuan Phan Minh Ho),餐廳取自 [cynricfu/dual-fisheye-video-stitching](https://github.com/cynricfu/dual-fisheye-video-stitching)(© 2018 Cynric Fu)。[授權全文](docs/images/LICENSES.md)。</sub>
 
 ## 目錄
 
